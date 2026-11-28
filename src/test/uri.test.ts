@@ -331,6 +331,18 @@ suite('URI', () => {
         assert.equal(URI.parse('untitled:C:/Users/jrieken/Code/abc.txt').toString(), 'untitled:c%3A/Users/jrieken/Code/abc.txt');
     });
 
+    test('URI#toString, keep the case of drive-like http paths', () => {
+        const schemes = ['http', 'https', 'HtTp', 'HTTPS'];
+        assert.deepStrictEqual(schemes.map(scheme => {
+            const uri = URI.parse(`${scheme}://example.com/C:/Docs/Readme`);
+            return [uri.toString(), uri.toString(true), URI.parse(uri.toString()).toString(true)];
+        }), schemes.map(scheme => [
+            `${scheme}://example.com/C%3A/Docs/Readme`,
+            `${scheme}://example.com/C:/Docs/Readme`,
+            `${scheme}://example.com/C:/Docs/Readme`,
+        ]));
+    });
+
     test('URI#toString, escape all the bits', () => {
 
         const value = URI.file('/Users/jrieken/Code/_samples/18500/Mödel + Other Thîngß/model.js');
@@ -360,6 +372,12 @@ suite('URI', () => {
 
         value = URI.from({ scheme: 'http', authority: 'föö:bör@löcalhost:8080', path: '/far', query: undefined, fragment: undefined });
         assert.equal(value.toString(), 'http://f%C3%B6%C3%B6:b%C3%B6r@l%C3%B6calhost:8080/far');
+    });
+
+    test('URI#toString, colon in password splits userinfo at the first colon', () => {
+        const value = URI.parse('https://user:pa:ss@example.com/');
+        assert.equal(value.toString(), 'https://user:pa%3Ass@example.com/');
+        assert.equal(URI.parse(value.toString()).authority, 'user:pa:ss@example.com');
     });
 
     test('correctFileUriToFilePath2', () => {
