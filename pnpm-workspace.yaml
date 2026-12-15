@@ -1,3 +1,5 @@
 overrides:
   mocha>diff: 8.0.3
   mocha>serialize-javascript: 7.0.5
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true
