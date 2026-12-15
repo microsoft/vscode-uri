@@ -29,13 +29,16 @@ extends:
       - name: vscode-uri
 
         buildSteps:
-          - script: yarn --frozen-lockfile
+          - script: npm install -g pnpm@12.26.0
+            displayName: Install pnpm
+
+          - script: pnpm install --frozen-lockfile
             displayName: Install dependencies
 
-          - script: yarn compile
+          - script: pnpm run compile
             displayName: Compile npm package
 
-          - script: yarn pack-production
+          - script: pnpm run pack-production
             displayName: Webpack for prod
 
         testPlatforms:
@@ -44,10 +47,13 @@ extends:
               - 22.x
 
         testSteps:
-          - script: yarn --frozen-lockfile
+          - script: npm install -g pnpm@12.26.0
+            displayName: Install pnpm
+
+          - script: pnpm install --frozen-lockfile
             displayName: Install dependencies
 
-          - script: yarn compile
+          - script: pnpm run compile
             displayName: Compile npm package
 
           - bash: |
@@ -56,7 +62,7 @@ extends:
             displayName: Start xvfb
             condition: eq(variables['Agent.OS'], 'Linux')
 
-          - script: yarn test
+          - script: pnpm test
             displayName: Test npm package
             env:
               DISPLAY: ":99.0"
